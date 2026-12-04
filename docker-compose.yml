@@ -1,0 +1,15 @@
+
+services:
+  cloudforge-api:
+    build: .
+    container_name: cloudforge-container
+    ports:
+      - "5000:5000"
+    volumes:
+      - cloudforge-data:/data
+    restart: unless-stopped
+
+volumes:
+  cloudforge-data:
+    external: true
+    name: cloudforge-data
