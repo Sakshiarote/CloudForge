@@ -1,4 +1,3 @@
-
 name: CloudForge CI
 
 on:
@@ -6,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   test:
@@ -26,8 +29,8 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run automated tests
-        run: |
-          python -m pytest -v
+        run: python -m pytest -v
+
   docker-build:
     runs-on: ubuntu-latest
     needs: test
@@ -36,5 +39,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build Docker image
-        run: docker build -t cloudforge-api .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        uses: docker/login-action@v3
+        with:          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: ghcr.io/sakshiarote/cloudforge:latest
